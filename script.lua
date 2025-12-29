@@ -235,3 +235,77 @@ RunService.RenderStepped:Connect(function()
 		camera.CFrame = CFrame.lookAt(camPos, lockedTarget.Position)
 	end
 end)
+
+--// ANTI RAGDOLL
+local antiRagdoll = false
+
+local antiBtn = Instance.new("TextButton", main)
+antiBtn.Position = UDim2.fromOffset(10, 210)
+antiBtn.Size = UDim2.fromOffset(300, 30)
+antiBtn.Text = "Anti-Ragdoll: OFF"
+antiBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+antiBtn.TextColor3 = Color3.new(1,1,1)
+antiBtn.ZIndex = 1005
+antiBtn.Visible = true
+
+antiBtn.MouseButton1Click:Connect(function()
+	antiRagdoll = not antiRagdoll
+	antiBtn.Text = "Anti-Ragdoll: "..(antiRagdoll and "ON" or "OFF")
+
+	local char = player.Character
+	if char and char:FindFirstChild("Humanoid") and char:FindFirstChild("HumanoidRootPart") then
+		local hum = char.Humanoid
+		local hrp = char.HumanoidRootPart
+
+		if antiRagdoll then
+			hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+			hum:SetStateEnabled(Enum.HumanoidStateType.Physics, false)
+			hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+			hum.PlatformStand = false
+			hrp.Anchored = true -- 🔒 no te mueves
+		else
+			hrp.Anchored = false
+		end
+	end
+end)
+
+--// INMORTALIDAD
+local godmode = false
+
+local godBtn = Instance.new("TextButton", main)
+godBtn.Position = UDim2.fromOffset(10, 250)
+godBtn.Size = UDim2.fromOffset(300, 30)
+godBtn.Text = "Inmortalidad: OFF"
+godBtn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+godBtn.TextColor3 = Color3.new(1,1,1)
+godBtn.ZIndex = 1005
+godBtn.Visible = true
+
+local godConn
+
+godBtn.MouseButton1Click:Connect(function()
+	godmode = not godmode
+	godBtn.Text = "Inmortalidad: "..(godmode and "ON" or "OFF")
+
+	local char = player.Character
+	if char and char:FindFirstChild("Humanoid") then
+		local hum = char.Humanoid
+		hum.BreakJointsOnDeath = false
+
+		if godmode then
+			hum.Health = hum.MaxHealth
+
+			if godConn then godConn:Disconnect() end
+			godConn = hum.HealthChanged:Connect(function()
+				if godmode and hum.Health < hum.MaxHealth then
+					hum.Health = hum.MaxHealth
+				end
+			end)
+		else
+			if godConn then
+				godConn:Disconnect()
+				godConn = nil
+			end
+		end
+	end
+end)
